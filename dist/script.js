@@ -186,6 +186,12 @@ const toggleCode = toggle.querySelector("[data-lang-code]");
 const menuToggle = document.querySelector("[data-menu-toggle]");
 const mobileNav = document.querySelector("#mobile-nav");
 const description = document.querySelector('meta[name="description"]');
+const socialTitle = document.querySelector('meta[property="og:title"]');
+const socialDescription = document.querySelector('meta[property="og:description"]');
+const socialLocale = document.querySelector('meta[property="og:locale"]');
+const socialImageAlt = document.querySelector('meta[property="og:image:alt"]');
+const twitterTitle = document.querySelector('meta[name="twitter:title"]');
+const twitterDescription = document.querySelector('meta[name="twitter:description"]');
 let lang = "vi";
 
 function applyLanguage(next, persist = true) {
@@ -209,6 +215,12 @@ function applyLanguage(next, persist = true) {
 
   document.title = languageMeta[lang].title;
   description.setAttribute("content", languageMeta[lang].description);
+  socialTitle?.setAttribute("content", languageMeta[lang].title);
+  socialDescription?.setAttribute("content", languageMeta[lang].description);
+  socialLocale?.setAttribute("content", lang === "vi" ? "vi_VN" : "en_US");
+  socialImageAlt?.setAttribute("content", translations[lang]["hero.imageAlt"]);
+  twitterTitle?.setAttribute("content", languageMeta[lang].title);
+  twitterDescription?.setAttribute("content", languageMeta[lang].description);
   toggleFlag.textContent = languageMeta[lang].toggleFlag;
   toggleCode.textContent = languageMeta[lang].toggleText;
   toggle.setAttribute("aria-label", languageMeta[lang].toggleLabel);
