@@ -4,6 +4,8 @@ const translations = {
     "common.home": "Trang chủ RawIQ",
     "common.discuss": "Trao đổi nhu cầu",
     "nav.label": "Điều hướng chính",
+    "nav.menuOpen": "Mở menu",
+    "nav.menuClose": "Đóng menu",
     "nav.home": "Trang chủ",
     "nav.about": "Về RawIQ",
     "nav.services": "Dịch vụ",
@@ -83,6 +85,8 @@ const translations = {
     "common.home": "RawIQ home",
     "common.discuss": "Discuss your needs",
     "nav.label": "Primary navigation",
+    "nav.menuOpen": "Open menu",
+    "nav.menuClose": "Close menu",
     "nav.home": "Home",
     "nav.about": "About RawIQ",
     "nav.services": "Services",
@@ -179,6 +183,8 @@ const languageMeta = {
 const toggle = document.querySelector("[data-lang-toggle]");
 const toggleFlag = toggle.querySelector("[data-lang-flag]");
 const toggleCode = toggle.querySelector("[data-lang-code]");
+const menuToggle = document.querySelector("[data-menu-toggle]");
+const mobileNav = document.querySelector("#mobile-nav");
 const description = document.querySelector('meta[name="description"]');
 let lang = "vi";
 
@@ -206,6 +212,7 @@ function applyLanguage(next, persist = true) {
   toggleFlag.textContent = languageMeta[lang].toggleFlag;
   toggleCode.textContent = languageMeta[lang].toggleText;
   toggle.setAttribute("aria-label", languageMeta[lang].toggleLabel);
+  if (menuToggle) menuToggle.setAttribute("aria-label", translations[lang][menuToggle.getAttribute("aria-expanded") === "true" ? "nav.menuClose" : "nav.menuOpen"]);
 
   if (persist) {
     try {
@@ -217,6 +224,32 @@ function applyLanguage(next, persist = true) {
 }
 
 toggle.addEventListener("click", () => applyLanguage(lang === "vi" ? "en" : "vi"));
+
+function closeMobileMenu() {
+  if (!menuToggle || !mobileNav) return;
+  mobileNav.hidden = true;
+  mobileNav.classList.remove("is-open");
+  menuToggle.setAttribute("aria-expanded", "false");
+  menuToggle.setAttribute("aria-label", translations[lang]["nav.menuOpen"]);
+}
+
+function toggleMobileMenu() {
+  if (!menuToggle || !mobileNav) return;
+  const isOpen = !mobileNav.hidden;
+  mobileNav.hidden = isOpen;
+  mobileNav.classList.toggle("is-open", !isOpen);
+  menuToggle.setAttribute("aria-expanded", String(!isOpen));
+  menuToggle.setAttribute("aria-label", translations[lang][isOpen ? "nav.menuOpen" : "nav.menuClose"]);
+}
+
+menuToggle?.addEventListener("click", toggleMobileMenu);
+mobileNav?.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMobileMenu));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeMobileMenu();
+});
+window.addEventListener("resize", () => {
+  if (window.innerWidth > 900) closeMobileMenu();
+});
 document.getElementById("year").textContent = new Date().getFullYear();
 
 let preferredLanguage = "vi";
@@ -228,7 +261,7 @@ try {
 }
 applyLanguage(preferredLanguage, false);
 
-const navLinks = [...document.querySelectorAll('.desktop-nav a[href^="#"]')];
+const navLinks = [...document.querySelectorAll('.desktop-nav a[href^="#"], .mobile-nav a[href^="#"]')];
 const navSections = navLinks
   .map((link) => ({ link, section: document.querySelector(link.hash) }))
   .filter(({ section }) => section);
